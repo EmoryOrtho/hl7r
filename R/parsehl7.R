@@ -77,7 +77,8 @@ parsehl7 <- function(feed, file){
     }
 
     # Prefix First Repetition with 1
-    segment <- paste0(segment, '.1')
+    # removing Prefix First Repetition change
+    #segment <- paste0(segment, '.1')
 
     # While Key Exists, Add 1 to Name
     while(segment %in% names(messages[[index]])){
