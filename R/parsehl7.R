@@ -77,22 +77,36 @@ parsehl7 <- function(feed, file){
     }
 
     # Prefix First Repetition with 1
-    # removing Prefix First Repetition change
-    #segment <- paste0(segment, '.1')
+    # fixed segment <- paste0(segment, '.1')
+    segment_raw <- fields[[1]]
+    segment <- paste0(segment_raw, '.1')
 
     # While Key Exists, Add 1 to Name
-    while(segment %in% names(messages[[index]])){
-      segment_key <- regmatches(segment, regexec('\\d*$', text = segment), invert = TRUE)[[1]][1]
-      n <- regmatches(segment, regexec('\\d*$', text = segment))[[1]][1]
-      if(n == ''){n <- '.2'}
-      else{n <- as.numeric(n) + 1}
-      segment <- paste0(segment_key, n)
-    }
+    # fixed: while(segment %in% names(messages[[index]])){
+    # fixed:   segment_key <- regmatches(segment, regexec('\\d*$', text = segment), invert = TRUE)[[1]][1]
+    # fixed:   n <- regmatches(segment, regexec('\\d*$', text = segment))[[1]][1]
+    # fixed:   if(n == ''){n <- '.2'}
+    # fixed:   else{n <- as.numeric(n) + 1}
+    # fixed:   segment <- paste0(segment_key, n)
+    # fixed: }
+
+    # new:===
+	base_segment <- segment_raw
+	counter <- 1
+	segment <- paste0(base_segment, '.', counter)
+	while (segment %in% names(messages[[index]])) {
+	  counter <- counter + 1
+	  segment <- paste0(base_segment, '.', counter)
+	}
+	# end new:===
+    
+    
 
     for(field in seq_along(fields)){
       # Split Fields on the Repetition Delimiter
       # Special Case for MSH
-      if(segment == 'MSH' && field == 2){
+      # fixed segment: if(segment == 'MSH' && field == 2){
+      if(segment_raw == 'MSH' && field == 2){
         NULL
       }else{
         fields[[field]] <- as.list(unlist(strsplit(fields[[field]], repetition_sep, fixed = TRUE)))
@@ -101,7 +115,8 @@ parsehl7 <- function(feed, file){
           # For Any Repetitions Containing the Component Delimiter, Generate Lists
           if(grepl(component_sep, fields[[field]][[rep]], fixed = TRUE)){
             # Ignore MSH.2
-            if(segment == 'MSH' && field == 2){
+            # fixed: if(segment == 'MSH' && field == 2){
+            if(segment_raw == 'MSH' && field == 2){
               NULL
             }else{
               sub_split <- as.list(unlist(strsplit(fields[[field]][[rep]], component_sep, fixed = TRUE)))
@@ -123,7 +138,8 @@ parsehl7 <- function(feed, file){
 
     # Traverse and Escape Characters in the Tree
     # Special Case for MSH
-    if(segment == 'MSH'){line <- substr(line, 9, nchar(line))}
+    # fixed: if(segment == 'MSH'){line <- substr(line, 9, nchar(line))}
+    if(segment_raw == 'MSH'){line <- substr(line, 9, nchar(line))}
 
     # Define Escaping
     escape <- function(string){
@@ -158,11 +174,19 @@ parsehl7 <- function(feed, file){
 
     # Assign The Fields to the Key (Skipping the Segment Key)
     # Special Case for MSH
-    if(segment == 'MSH'){
-      messages[[index]][[segment]] <- append(fields[2:length(fields)], field_sep, 0)
-    }else{
-      messages[[index]][[segment]] <- fields[2:length(fields)]
-    }
+    # fixed: if(segment == 'MSH'){
+    # fixed:       messages[[index]][[segment]] <- append(fields[2:length(fields)], field_sep, 0)
+    # fixed:     }else{
+    # fixed:       messages[[index]][[segment]] <- fields[2:length(fields)]
+    # fixed:     }
+
+    # new:===
+	if (segment_raw == 'MSH') {
+	  messages[[index]][[segment]] <- append(fields[2:length(fields)], field_sep, 0)
+	} else {
+	  messages[[index]][[segment]] <- fields[2:length(fields)]
+	}
+    # end new:===	
 
   }
 
